@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tensile Testing Machine - Specification</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --text-color: #333;
+            --bg-color: #fff;
+            --card-bg: #f9f9f9;
+            --border-color: #e0e0e0;
+            --header-bg: white;
+            --sidebar-bg: #161819;
+            --sidebar-hover: #34495e;
+            --body-bg: #f5f5f5;
+        }
+
+        body.dark-theme {
+            --text-color: #e0e0e0;
+            --bg-color: #1a1a1a;
+            --card-bg: #2a2a2a;
+            --border-color: #444;
+            --header-bg: #252525;
+            --sidebar-bg: #1a1a1a;
+            --sidebar-hover: #333;
+            --body-bg: #0f0f0f;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--body-bg);
+            min-height: 100vh;
+            position: relative;
+            color: var(--text-color);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: -300px;
+            top: 0;
+            width: 300px;
+            height: 100%;
+            background-color: var(--sidebar-bg);
+            transition: left 0.3s ease;
+            z-index: 1000;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            background-color: var(--sidebar-hover);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-header h3 {
+            color: white;
+            font-size: 24px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            color: #e74c3c;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .sidebar-menu li {
+            border-bottom: 1px solid var(--sidebar-hover);
+        }
+
+        .sidebar-menu li:last-child {
+            margin-top: auto;
+            border-top: 2px solid var(--sidebar-hover);
+            border-bottom: none;
+        }
+
+        .sidebar-menu a {
+            display: block;
+            padding: 18px 20px;
+            color: #ecf0f1;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background-color: var(--sidebar-hover);
+            padding-left: 30px;
+            color: #3498db;
+        }
+
+        .sidebar-menu li:last-child a {
+            color: #e74c3c;
+        }
+
+        .sidebar-menu li:last-child a:hover {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .main-content {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background-color: var(--header-bg);
+            padding: 20px 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: background-color 0.3s ease;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .hamburger {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .hamburger span {
+            display: block;
+            width: 30px;
+            height: 3px;
+            background-color: var(--primary-color);
+            transition: 0.3s;
+        }
+
+        .hamburger:hover span {
+            background-color: #3498db;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #000;
+            font-weight: 600;
+        }
+
+        body.dark-theme .header h1 {
+            color: #fff;
+        }
+
+        .container {
+            background-color: var(--header-bg);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+            transition: background-color 0.3s ease;
+        }
+
+        .container h2 {
+            margin-bottom: 25px;
+            color: #000;
+            font-size: 24px;
+            font-weight: 600;
+            border-bottom: 3px solid #000;
+            padding-bottom: 10px;
+        }
+
+        body.dark-theme .container h2 {
+            color: #fff;
+            border-bottom: 3px solid #fff;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-color);
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .form-group select,
+        .form-group input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 15px;
+            color: var(--text-color);
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group select:focus,
+        .form-group input[type="number"]:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background-color: var(--card-bg);
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 30px;
+        }
+
+        .radio-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-size: 16px;
+            color: var(--text-color);
+        }
+
+        .radio-label input[type="radio"] {
+            margin-right: 8px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .shape-inputs {
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 14px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(149, 165, 166, 0.3);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background-color: var(--header-bg);
+            margin: 15% auto;
+            padding: 30px;
+            border-radius: 12px;
+            width: 80%;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            animation: slideDown 0.3s ease;
+            transition: background-color 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 20px;
+        }
+
+        .close:hover {
+            color: #e74c3c;
+        }
+
+        #popupMessage {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .popup-error {
+            color: #e74c3c;
+        }
+
+        .popup-success {
+            color: #27ae60;
+        }
+
+        .spec-item {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 10px;
+            transition: background-color 0.3s ease;
+        }
+
+        .spec-item strong {
+            color: var(--primary-color);
+        }
+
+        .spec-item p {
+            margin: 5px 0;
+            color: var(--text-color);
+        }
+
+        .no-specs {
+            color: var(--text-color);
+            font-style: italic;
+            padding: 20px;
+            text-align: center;
+            opacity: 0.7;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .radio-group {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <h3>Menu</h3>
+            <button id="closeSidebar" class="close-btn">&times;</button>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="/specification" class="active">Specification</a></li>
+            <li><a href="/readings">Readings</a></li>
+            <li><a href="/notifications">Notifications</a></li>
+            <li><a href="/settings">Settings</a></li>
+            <li><a href="#" onclick="logout(event)">Sign Out</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <div class="header-left">
+                <button id="hamburger" class="hamburger">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <h1>Tensile Testing Machine Dashboard</h1>
+            </div>
+        </div>
+
+        <div class="container">
+            <h2>Material Specification</h2>
+
+            <form id="specificationForm">
+                <div class="form-group">
+                    <label for="materialType">Material Type:</label>
+                    <select id="materialType" name="materialType" required>
+                        <option value="">Select Material</option>
+                        <option value="Aluminum">Aluminum</option>
+                        <option value="Steel">Steel</option>
+                        <option value="Plastics">Plastics</option>
+                        <option value="Polymers">Polymers</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Shape Configuration:</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="shape" value="Cylindrical" required>
+                            Cylindrical
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="shape" value="Rectangular">
+                            Rectangular Box
+                        </label>
+                    </div>
+                </div>
+
+                <div id="cylindricalInputs" class="shape-inputs" style="display: none;">
+                    <div class="form-group">
+                        <label for="diameter">Diameter (mm):</label>
+                        <input type="number" id="diameter" name="diameter" step="0.01" placeholder="Enter diameter">
+                    </div>
+                    <div class="form-group">
+                        <label for="height">Height (mm):</label>
+                        <input type="number" id="height" name="height" step="0.01" placeholder="Enter height">
+                    </div>
+                </div>
+
+                <div id="rectangularInputs" class="shape-inputs" style="display: none;">
+                    <div class="form-group">
+                        <label for="length">Length (mm):</label>
+                        <input type="number" id="length" name="length" step="0.01" placeholder="Enter length">
+                    </div>
+                    <div class="form-group">
+                        <label for="breadth">Breadth (mm):</label>
+                        <input type="number" id="breadth" name="breadth" step="0.01" placeholder="Enter breadth">
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">Proceed to Readings Page</button>
+                    <button type="button" id="resetBtn" class="btn btn-secondary">Reset</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="container">
+            <h2>Recent Specifications</h2>
+            <div id="specificationsList"></div>
+        </div>
+    </div>
+
+    <div id="popupModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <p id="popupMessage"></p>
+        </div>
+    </div>
+
+    <script>
+        // Use relative path so it works same as readings.html
+        const API_BASE_URL = '/api';
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('appTheme') || 'light';
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-theme');
+            }
+        }
+
+        const hamburger = document.getElementById('hamburger');
+        const sidebar = document.getElementById('sidebar');
+        const closeSidebar = document.getElementById('closeSidebar');
+
+        hamburger.addEventListener('click', () => {
+            sidebar.classList.add('active');
+        });
+
+        closeSidebar.addEventListener('click', () => {
+            sidebar.classList.remove('active');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+                sidebar.classList.remove('active');
+            }
+        });
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'appTheme') {
+                location.reload();
+            }
+        });
+
+        function logout(event) {
+            event.preventDefault();
+            if (confirm('Are you sure you want to sign out?')) {
+                window.location.href = '/logout';
+            }
+        }
+
+        const shapeRadios = document.querySelectorAll('input[name="shape"]');
+        const cylindricalInputs = document.getElementById('cylindricalInputs');
+        const rectangularInputs = document.getElementById('rectangularInputs');
+        const diameterInput = document.getElementById('diameter');
+        const lengthInput = document.getElementById('length');
+        const breadthInput = document.getElementById('breadth');
+        const heightInput = document.getElementById('height');
+
+        shapeRadios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                const selectedShape = e.target.value;
+
+                if (selectedShape === 'Cylindrical') {
+                    cylindricalInputs.style.display = 'block';
+                    rectangularInputs.style.display = 'none';
+                    diameterInput.required = true;
+                    heightInput.required = true;
+                    lengthInput.required = false;
+                    breadthInput.required = false;
+                    lengthInput.value = '';
+                    breadthInput.value = '';
+                } else if (selectedShape === 'Rectangular') {
+                    cylindricalInputs.style.display = 'none';
+                    rectangularInputs.style.display = 'block';
+                    diameterInput.required = false;
+                    heightInput.required = false;
+                    lengthInput.required = true;
+                    breadthInput.required = true;
+                    diameterInput.value = '';
+                    heightInput.value = '';
+                }
+            });
+        });
+
+        const modal = document.getElementById('popupModal');
+        const closeModal = document.querySelector('.close');
+        const popupMessage = document.getElementById('popupMessage');
+
+        function showPopup(message, isSuccess = false) {
+            popupMessage.textContent = message;
+            popupMessage.className = isSuccess ? 'popup-success' : 'popup-error';
+            modal.style.display = 'block';
+        }
+
+        function hidePopup() {
+            modal.style.display = 'none';
+        }
+
+        closeModal.addEventListener('click', hidePopup);
+
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                hidePopup();
+            }
+        });
+
+        const specificationForm = document.getElementById('specificationForm');
+        const materialType = document.getElementById('materialType');
+
+        specificationForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!materialType.value) {
+                showPopup('Fields are empty. Please complete all inputs.');
+                return;
+            }
+
+            const selectedShape = document.querySelector('input[name="shape"]:checked');
+            if (!selectedShape) {
+                showPopup('Fields are empty. Please complete all inputs.');
+                return;
+            }
+
+            const formData = {
+                material_type: materialType.value,
+                shape: selectedShape.value,
+                diameter: null,
+                length: null,
+                breadth: null,
+                height: null
+            };
+
+            if (selectedShape.value === 'Cylindrical') {
+                if (!diameterInput.value || !heightInput.value) {
+                    showPopup('Fields are empty. Please complete all inputs.');
+                    return;
+                }
+                formData.diameter = parseFloat(diameterInput.value);
+                formData.height   = parseFloat(heightInput.value);
+            } else if (selectedShape.value === 'Rectangular') {
+                if (!lengthInput.value || !breadthInput.value) {
+                    showPopup('Fields are empty. Please complete all inputs.');
+                    return;
+                }
+                formData.length  = parseFloat(lengthInput.value);
+                formData.breadth = parseFloat(breadthInput.value);
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/specifications`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showPopup(`Specification saved successfully! Redirecting to readings page...`, true);
+                    specificationForm.reset();
+                    cylindricalInputs.style.display = 'none';
+                    rectangularInputs.style.display = 'none';
+                    loadSpecifications();
+
+                    setTimeout(() => {
+                        window.location.href = '/readings';
+                    }, 2000);
+                } else {
+                    showPopup(data.error || 'Error saving specification');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showPopup('Error connecting to server. Please check if the backend is running.');
+            }
+        });
+
+        const resetBtn = document.getElementById('resetBtn');
+        resetBtn.addEventListener('click', () => {
+            specificationForm.reset();
+            cylindricalInputs.style.display = 'none';
+            rectangularInputs.style.display = 'none';
+            diameterInput.required = false;
+            lengthInput.required = false;
+            breadthInput.required = false;
+            heightInput.required = false;
+        });
+
+        async function loadSpecifications() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/specifications`);
+                const data = await response.json();
+
+                const specsList = document.getElementById('specificationsList');
+
+                if (!data.specifications || data.specifications.length === 0) {
+                    specsList.innerHTML = '<p class="no-specs">No specifications found. Add your first specification above!</p>';
+                    return;
+                }
+
+                specsList.innerHTML = data.specifications.reverse().map(spec => `
+                    <div class="spec-item">
+                        <p><strong>ID:</strong> ${spec.id}</p>
+                        <p><strong>Material:</strong> ${spec.material_type}</p>
+                        <p><strong>Shape:</strong> ${spec.shape}</p>
+                        ${spec.diameter ? `<p><strong>Diameter:</strong> ${spec.diameter} mm</p>` : ''}
+                        ${spec.height ? `<p><strong>Height:</strong> ${spec.height} mm</p>` : ''}
+                        ${spec.length ? `<p><strong>Length:</strong> ${spec.length} mm</p>` : ''}
+                        ${spec.breadth ? `<p><strong>Breadth:</strong> ${spec.breadth} mm</p>` : ''}
+                        <p><strong>Created:</strong> ${new Date(spec.created_at).toLocaleString()}</p>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading specifications:', error);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadTheme();
+            loadSpecifications();
+        });
+    </script>
+</body>
+</html>

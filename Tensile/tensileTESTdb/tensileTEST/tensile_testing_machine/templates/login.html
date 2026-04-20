@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Login & Signup Page</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Poppins", sans-serif;
+    }
+
+    body {
+        background: #f0f0f0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .container {
+        width: 900px;
+        height: 550px;
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 25px;
+        display: flex;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+        position: relative;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        backdrop-filter: blur(10px);
+        animation: containerFloat 3s ease-in-out infinite;
+        z-index: 1;
+    }
+
+    @keyframes containerFloat {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+    }
+
+    .panel {
+        width: 50%;
+        padding: 60px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        transition: 0.7s ease;
+        position: absolute;
+        height: 100%;
+        opacity: 0;
+        animation: fadeInPanel 0.8s ease forwards;
+    }
+
+    @keyframes fadeInPanel {
+        to { opacity: 1; }
+    }
+
+    .left-panel {
+        background: #fafafa;
+        left: 0;
+        z-index: 2;
+    }
+
+    .right-panel {
+        background: #ffffff;
+        right: 0;
+        z-index: 2;
+    }
+
+    h1 {
+        color: #000000;
+        font-size: 32px;
+        margin-bottom: 10px;
+        font-weight: 600;
+        animation: slideInFromLeft 0.6s ease;
+    }
+
+    @keyframes slideInFromLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    p {
+        color: #666;
+        margin-bottom: 20px;
+        font-size: 14px;
+        animation: slideInFromLeft 0.7s ease;
+    }
+
+    input {
+        width: 100%;
+        padding: 14px;
+        margin: 10px 0;
+        border-radius: 12px;
+        border: 1.5px solid #cccccc;
+        font-size: 15px;
+        background: #f5f5f5;
+        transition: all 0.3s ease;
+        animation: slideInFromBottom 0.8s ease;
+    }
+
+    @keyframes slideInFromBottom {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    input:focus {
+        outline: none;
+        border-color: #000000;
+        background: #ffffff;
+        box-shadow: 0 0 15px rgba(0,0,0,0.2);
+        transform: scale(1.02);
+    }
+
+    button {
+        padding: 13px;
+        width: 180px;
+        margin-top: 15px;
+        background: linear-gradient(135deg, #000000, #333333);
+        border: none;
+        color: white;
+        font-size: 17px;
+        border-radius: 30px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+        animation: slideInFromBottom 0.9s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    button::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+    }
+
+    button:hover::before {
+        width: 300px;
+        height: 300px;
+    }
+
+    button:hover {
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+    }
+
+    button:active {
+        transform: translateY(-1px) scale(1.02);
+    }
+
+    button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .toggle-btn {
+        color: #000000;
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 15px;
+        margin-top: 12px;
+        transition: 0.2s;
+        box-shadow: none;
+        width: auto;
+        padding: 0;
+        animation: none;
+    }
+
+    .toggle-btn:hover {
+        color: #333333;
+        text-decoration: underline;
+        transform: none;
+    }
+
+    .toggle-btn:disabled {
+        opacity: 1;
+        cursor: pointer;
+    }
+
+    /* Slider */
+    .slider {
+        position: absolute;
+        width: 50%;
+        height: 100%;
+        background: linear-gradient(135deg, #000000, #434343);
+        left: 0;
+        border-radius: 25px;
+        transition: 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        z-index: 3;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        animation: sliderPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes sliderPulse {
+        0%, 100% { box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); }
+        50% { box-shadow: 0 15px 50px rgba(0, 0, 0, 0.7); }
+    }
+
+    .move-right {
+        transform: translateX(100%);
+    }
+
+    .slider-title {
+        color: white;
+        font-size: 26px;
+        line-height: 35px;
+        font-weight: 600;
+        text-align: center;
+        animation: titleGlow 2s ease-in-out infinite;
+        text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+    }
+
+    @keyframes titleGlow {
+        0%, 100% { text-shadow: 0 0 20px rgba(255, 255, 255, 0.5); }
+        50% { text-shadow: 0 0 30px rgba(255, 255, 255, 0.8), 0 0 40px rgba(255, 255, 255, 0.6); }
+    }
+
+    .loading-spinner {
+        display: none;
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-top: 3px solid white;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin-left: 10px;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .button-container {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .error-message {
+        color: #e74c3c;
+        font-size: 14px;
+        margin-top: 10px;
+        animation: slideInFromLeft 0.4s ease;
+    }
+
+    .success-message {
+        color: #27ae60;
+        font-size: 14px;
+        margin-top: 10px;
+        animation: slideInFromLeft 0.4s ease;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Slider -->
+    <div class="slider" id="slider">
+        <h1 class="slider-title">TENSILE TESTING MACHINE DASHBOARD</h1>
+    </div>
+
+    <!-- LOGIN PAGE -->
+    <div class="panel left-panel" id="loginPanel">
+        <h1>Sign In</h1>
+        <p>Welcome back! Please login</p>
+
+        <input type="email" id="loginEmail" placeholder="Email">
+        <input type="password" id="loginPassword" placeholder="Password">
+
+        <div class="button-container">
+            <button onclick="handleSignIn()" id="signInBtn">Sign In</button>
+            <div class="loading-spinner" id="signInSpinner"></div>
+        </div>
+
+        <div id="signInError" class="error-message" style="display: none;"></div>
+
+        <button class="toggle-btn" onclick="toggleForm()">New Here? Create Account</button>
+    </div>
+
+    <!-- SIGN UP PAGE -->
+    <div class="panel right-panel" id="signupPanel">
+        <h1>Create Account</h1>
+        <p>Register your details to continue</p>
+
+        <input type="text" id="signupName" placeholder="Name">
+        <input type="email" id="signupEmail" placeholder="Email">
+        <input type="password" id="signupPassword" placeholder="Password (min 8 chars, A-Z, a-z, 0-9, special char)">
+
+        <div class="button-container">
+            <button onclick="handleSignUp()" id="signUpBtn">Create Account</button>
+            <div class="loading-spinner" id="signUpSpinner"></div>
+        </div>
+
+        <div id="signUpError" class="error-message" style="display: none;"></div>
+        <div id="signUpSuccess" class="success-message" style="display: none;"></div>
+
+        <button class="toggle-btn" onclick="toggleForm()">Already Registered? Sign In</button>
+    </div>
+
+</div>
+
+<script>
+    const API_BASE_URL = 'http://localhost:5000';
+
+    function toggleForm() {
+        const slider = document.getElementById("slider");
+        slider.classList.toggle("move-right");
+        clearErrors();
+    }
+
+    function clearErrors() {
+        document.getElementById('signInError').style.display = 'none';
+        document.getElementById('signUpError').style.display = 'none';
+        document.getElementById('signUpSuccess').style.display = 'none';
+    }
+
+    function showError(message, isSignUp = false) {
+        const errorElement = isSignUp ? document.getElementById('signUpError') : document.getElementById('signInError');
+        errorElement.textContent = message;
+        errorElement.style.display = 'block';
+    }
+
+    function showSuccess(message, isSignUp = false) {
+        const successElement = isSignUp ? document.getElementById('signUpSuccess') : document.getElementById('signInError');
+        successElement.textContent = message;
+        successElement.style.display = 'block';
+    }
+
+    function setButtonLoading(isLoading, isSignUp = false) {
+        const btn = isSignUp ? document.getElementById('signUpBtn') : document.getElementById('signInBtn');
+        const spinner = isSignUp ? document.getElementById('signUpSpinner') : document.getElementById('signInSpinner');
+
+        btn.disabled = isLoading;
+        spinner.style.display = isLoading ? 'block' : 'none';
+    }
+
+    // Check if email already exists
+    async function checkEmailExists(email) {
+        try {
+            const response = await fetch(`${API_BASE_URL}/api/auth/check-email`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ email: email })
+            });
+
+            const data = await response.json();
+            return data.exists || false;
+        } catch (error) {
+            console.error('Error checking email:', error);
+            return false;
+        }
+    }
+
+    // Sign Up Function
+    async function handleSignUp() {
+        clearErrors();
+        const name = document.getElementById('signupName').value.trim();
+        const email = document.getElementById('signupEmail').value.trim();
+        const password = document.getElementById('signupPassword').value;
+
+        // Validation
+        if (!name || !email || !password) {
+            showError('Please fill in all fields!', true);
+            return;
+        }
+
+        if (!email.includes('@')) {
+            showError('Please enter a valid email address!', true);
+            return;
+        }
+
+        // Password validation
+        if (password.length < 8) {
+            showError('Password must be at least 8 characters long!', true);
+            return;
+        }
+
+        if (!/[A-Z]/.test(password)) {
+            showError('Password must contain at least one uppercase letter (A-Z)!', true);
+            return;
+        }
+
+        if (!/[a-z]/.test(password)) {
+            showError('Password must contain at least one lowercase letter (a-z)!', true);
+            return;
+        }
+
+        if (!/[0-9]/.test(password)) {
+            showError('Password must contain at least one number (0-9)!', true);
+            return;
+        }
+
+        if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) {
+            showError('Password must contain at least one special character (!@#$%^&* etc.)!', true);
+            return;
+        }
+
+        setButtonLoading(true, true);
+
+        try {
+            // Check if email already exists
+            const emailExists = await checkEmailExists(email);
+            if (emailExists) {
+                showError('This email is already registered! Please sign in instead.', true);
+                setButtonLoading(false, true);
+                return;
+            }
+
+            const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    name: name,
+                    email: email,
+                    password: password
+                })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                // Clear form
+                document.getElementById('signupName').value = '';
+                document.getElementById('signupEmail').value = '';
+                document.getElementById('signupPassword').value = '';
+
+                showSuccess('Account created successfully! Redirecting to sign in...', true);
+
+                // Switch to sign in page after 2 seconds
+                setTimeout(() => {
+                    clearErrors();
+                    toggleForm();
+                    document.getElementById('loginEmail').value = email;
+                    document.getElementById('loginPassword').focus();
+                }, 2000);
+            } else {
+                showError(data.error || 'Error creating account', true);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showError('Error connecting to server. Please check if the backend is running.', true);
+        } finally {
+            setButtonLoading(false, true);
+        }
+    }
+
+    // Sign In Function
+    async function handleSignIn() {
+        clearErrors();
+        const email = document.getElementById('loginEmail').value.trim();
+        const password = document.getElementById('loginPassword').value;
+
+        // Validation
+        if (!email || !password) {
+            showError('Please fill in all fields!', false);
+            return;
+        }
+
+        setButtonLoading(true, false);
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    email: email,
+                    password: password
+                })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                // Store user info
+                sessionStorage.setItem('currentUser', JSON.stringify(data.user));
+                sessionStorage.setItem('isLoggedIn', 'true');
+
+                console.log('User logged in successfully:', data.user);
+
+                // Show success message
+                showSuccess('Signed in successfully! Redirecting...', false);
+
+                // Clear form
+                document.getElementById('loginEmail').value = '';
+                document.getElementById('loginPassword').value = '';
+
+                // Redirect to specification page after 1.5 seconds
+                setTimeout(() => {
+                    window.location.href = `${API_BASE_URL}/specification`;
+                }, 1500);
+            } else {
+                showError(data.error || 'Login failed', false);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showError('Error connecting to server. Please check if the backend is running.', false);
+        } finally {
+            setButtonLoading(false, false);
+        }
+    }
+
+    // Allow Enter key to submit forms
+    document.getElementById('loginPassword').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') handleSignIn();
+    });
+
+    document.getElementById('signupPassword').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') handleSignUp();
+    });
+</script>
+
+</body>
+</html>

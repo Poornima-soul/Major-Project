@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - Tensile Testing</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #0d0d0f;
+            --secondary-color: #764ba2;
+            --text-color: #333;
+            --bg-color: #fff;
+            --card-bg: #f9f9f9;
+            --border-color: #e0e0e0;
+            --header-bg: white;
+            --sidebar-bg: #2c3e50;
+            --sidebar-hover: #34495e;
+            --body-bg: #f5f5f5;
+        }
+
+        body.dark-theme {
+            --text-color: #e0e0e0;
+            --bg-color: #1a1a1a;
+            --card-bg: #2a2a2a;
+            --border-color: #444;
+            --header-bg: #252525;
+            --sidebar-bg: #1a1a1a;
+            --sidebar-hover: #333;
+            --body-bg: #0f0f0f;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--body-bg);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-color);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: -300px;
+            top: 0;
+            width: 300px;
+            height: 100%;
+            background-color: var(--sidebar-bg);
+            transition: left 0.3s ease;
+            z-index: 1000;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            background-color: var(--sidebar-hover);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-header h3 {
+            color: white;
+            font-size: 24px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            color: #e74c3c;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-menu li {
+            border-bottom: 1px solid var(--sidebar-hover);
+        }
+
+        .sidebar-menu a {
+            display: block;
+            padding: 18px 20px;
+            color: #ecf0f1;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background-color: var(--sidebar-hover);
+            padding-left: 30px;
+            color: #3498db;
+        }
+
+        .hamburger {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 10px;
+            margin-right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .hamburger span {
+            display: block;
+            width: 30px;
+            height: 3px;
+            background-color: var(--primary-color);
+            transition: 0.3s;
+        }
+
+        .hamburger:hover span {
+            background-color: #3498db;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: var(--header-bg);
+            padding: 20px 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+            font-size: 28px;
+        }
+
+        .btn-clear {
+            background-color: #f44336;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-clear:hover {
+            background-color: #d32f2f;
+            transform: translateY(-2px);
+        }
+
+        .notifications-container {
+            background: var(--header-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transition: background-color 0.3s ease;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-tab {
+            padding: 10px 20px;
+            background: var(--card-bg);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-color);
+            transition: all 0.3s;
+        }
+
+        .filter-tab.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .filter-tab:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .notification-item {
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border-left: 5px solid;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+            background: var(--card-bg);
+        }
+
+        .notification-item:hover {
+            transform: translateX(5px);
+        }
+
+        .notification-info {
+            border-left-color: #2196F3;
+        }
+
+        .notification-warning {
+            border-left-color: #ff9800;
+        }
+
+        .notification-danger {
+            border-left-color: #f44336;
+        }
+
+        .notification-success {
+            border-left-color: #4CAF50;
+        }
+
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .notification-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+
+        .notification-time {
+            font-size: 12px;
+            color: var(--text-color);
+            opacity: 0.7;
+        }
+
+        .notification-description {
+            color: var(--text-color);
+            font-size: 14px;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        .no-notifications {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-color);
+            opacity: 0.7;
+        }
+
+        .no-notifications i {
+            font-size: 64px;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .badge-info {
+            background: #2196F3;
+            color: white;
+        }
+
+        .badge-warning {
+            background: #ff9800;
+            color: white;
+        }
+
+        .badge-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .badge-success {
+            background: #4CAF50;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+
+            .filter-tabs {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <h3>Menu</h3>
+            <button id="closeSidebar" class="close-btn">&times;</button>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="/specification">Specification</a></li>
+            <li><a href="/readings">Readings</a></li>
+            <li><a href="/notifications" class="active">Notifications</a></li>
+            <li><a href="/settings">Settings</a></li>
+        </ul>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <button id="hamburger" class="hamburger">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <h1>🔔 Notifications & Alerts</h1>
+            </div>
+            <button class="btn-clear" onclick="clearAllNotifications()">Clear All</button>
+        </div>
+
+        <div class="notifications-container">
+            <div class="filter-tabs">
+                <button class="filter-tab active" onclick="filterNotifications('all')">All</button>
+                <button class="filter-tab" onclick="filterNotifications('info')">Info</button>
+                <button class="filter-tab" onclick="filterNotifications('warning')">Warnings</button>
+                <button class="filter-tab" onclick="filterNotifications('danger')">Danger</button>
+                <button class="filter-tab" onclick="filterNotifications('success')">Success</button>
+            </div>
+
+            <div id="notificationsList"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:5000/api';
+        let currentFilter = 'all';
+        let allNotifications = [];
+        let socket = null;
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('appTheme') || 'light';
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-theme');
+            }
+        }
+
+        const hamburger = document.getElementById('hamburger');
+        const sidebar = document.getElementById('sidebar');
+        const closeSidebar = document.getElementById('closeSidebar');
+
+        hamburger.addEventListener('click', () => {
+            sidebar.classList.add('active');
+        });
+
+        closeSidebar.addEventListener('click', () => {
+            sidebar.classList.remove('active');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+                sidebar.classList.remove('active');
+            }
+        });
+
+        async function loadNotifications() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/alerts`);
+                const data = await response.json();
+
+                allNotifications = data.alerts || [];
+                allNotifications.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+                displayNotifications();
+            } catch (error) {
+                console.error('Error loading notifications:', error);
+                displayNotifications();
+            }
+        }
+
+        function displayNotifications() {
+            const container = document.getElementById('notificationsList');
+
+            let filteredNotifications = allNotifications;
+            if (currentFilter !== 'all') {
+                filteredNotifications = allNotifications.filter(n => n.type === currentFilter);
+            }
+
+            if (filteredNotifications.length === 0) {
+                container.innerHTML = `
+                    <div class="no-notifications">
+                        <i>📭</i>
+                        <h3>No notifications</h3>
+                        <p>You're all caught up!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filteredNotifications.map(notification => {
+                const type = notification.type || 'info';
+                const time = formatTimestamp(notification.timestamp);
+
+                return `
+                    <div class="notification-item notification-${type}">
+                        <div class="notification-header">
+                            <div>
+                                <span class="notification-title">${notification.title}</span>
+                                <span class="badge badge-${type}">${type.toUpperCase()}</span>
+                            </div>
+                            <span class="notification-time">${time}</span>
+                        </div>
+                        <div class="notification-description">
+                            ${notification.description}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterNotifications(type) {
+            currentFilter = type;
+
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            displayNotifications();
+        }
+
+        async function clearAllNotifications() {
+            if (confirm('Are you sure you want to clear all notifications?')) {
+                try {
+                    await fetch(`${API_BASE_URL}/alerts/clear`, { method: 'POST' });
+                    allNotifications = [];
+                    displayNotifications();
+                } catch (error) {
+                    console.error('Error clearing notifications:', error);
+                }
+            }
+        }
+
+        function formatTimestamp(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins} minute${diffMins > 1 ? 's' : ''} ago`;
+            if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+            if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+
+            return date.toLocaleString();
+        }
+
+        // Initialize WebSocket for real-time alerts
+        function initWebSocket() {
+            try {
+                socket = io('http://localhost:5000');
+
+                socket.on('new_alert', (alert) => {
+                    console.log('📢 New Alert Received:', alert);
+                    allNotifications.unshift(alert);
+                    displayNotifications();
+                });
+
+                socket.on('connect', () => {
+                    console.log('✅ WebSocket Connected for Notifications');
+                });
+
+                socket.on('disconnect', () => {
+                    console.log('❌ WebSocket Disconnected');
+                });
+            } catch (error) {
+                console.log('WebSocket initialization skipped:', error);
+            }
+        }
+
+        setInterval(loadNotifications, 5000);
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadTheme();
+            loadNotifications();
+            initWebSocket();
+        });
+    </script>
+</body>
+</html>

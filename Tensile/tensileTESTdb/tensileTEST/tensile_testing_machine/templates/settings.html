@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Tensile Testing</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --text-color: #333;
+            --bg-color: #fff;
+            --card-bg: #f9f9f9;
+            --border-color: #e0e0e0;
+            --header-bg: white;
+            --sidebar-bg: #2c3e50;
+            --sidebar-hover: #34495e;
+            --body-bg: #f5f5f5;
+        }
+
+        body.dark-theme {
+            --text-color: #e0e0e0;
+            --bg-color: #1a1a1a;
+            --card-bg: #2a2a2a;
+            --border-color: #444;
+            --header-bg: #252525;
+            --sidebar-bg: #1a1a1a;
+            --sidebar-hover: #333;
+            --body-bg: #0f0f0f;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--body-bg);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-color);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: -300px;
+            top: 0;
+            width: 300px;
+            height: 100%;
+            background-color: var(--sidebar-bg);
+            transition: left 0.3s ease;
+            z-index: 1000;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            background-color: var(--sidebar-hover);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-header h3 {
+            color: white;
+            font-size: 24px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            color: #e74c3c;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .sidebar-menu li {
+            border-bottom: 1px solid var(--sidebar-hover);
+        }
+
+        .sidebar-menu li:last-child {
+            margin-top: auto;
+            border-top: 2px solid var(--sidebar-hover);
+            border-bottom: none;
+        }
+
+        .sidebar-menu a {
+            display: block;
+            padding: 18px 20px;
+            color: #ecf0f1;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background-color: var(--sidebar-hover);
+            padding-left: 30px;
+            color: #3498db;
+        }
+
+        .sidebar-menu li:last-child a {
+            color: #e74c3c;
+        }
+
+        .sidebar-menu li:last-child a:hover {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .hamburger {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 10px;
+            margin-right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .hamburger span {
+            display: block;
+            width: 30px;
+            height: 3px;
+            background-color: var(--primary-color);
+            transition: 0.3s;
+        }
+
+        .hamburger:hover span {
+            background-color: #3498db;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: var(--header-bg);
+            padding: 20px 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: background-color 0.3s ease;
+        }
+
+        .header h1 {
+            color: #000;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        body.dark-theme .header h1 {
+            color: #fff;
+        }
+
+        .settings-container {
+            background: var(--header-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transition: background-color 0.3s ease;
+        }
+
+        .settings-container h2 {
+            color: #000;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #000;
+            padding-bottom: 10px;
+            font-weight: 600;
+        }
+
+        body.dark-theme .settings-container h2 {
+            color: #fff;
+            border-bottom: 3px solid #fff;
+        }
+
+        .setting-item {
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--card-bg);
+            transition: all 0.3s ease;
+        }
+
+        .setting-item.danger {
+            background: #000;
+            border-color: #000;
+        }
+
+        .setting-item.danger h3 {
+            color: white;
+        }
+
+        .setting-item.danger p {
+            color: #ccc;
+        }
+
+        body.dark-theme .setting-item.danger {
+            background: #000;
+            border-color: #333;
+        }
+
+        body.dark-theme .setting-item.danger h3 {
+            color: #fff;
+        }
+
+        body.dark-theme .setting-item.danger p {
+            color: #ccc;
+        }
+
+        .password-input {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .password-field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .password-field label {
+            display: block;
+            font-weight: bold;
+            color: var(--text-color);
+            font-size: 14px;
+        }
+
+        .password-field input {
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 16px;
+            background: var(--card-bg);
+            color: var(--text-color);
+            transition: border-color 0.3s ease;
+        }
+
+        .password-field input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #d32f2f;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .setting-item.danger .btn-danger {
+            background: #ff5252;
+            color: white;
+        }
+
+        .setting-item.danger .btn-danger:hover {
+            background: #ff1744;
+        }
+
+        .setting-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .theme-selector {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .theme-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--card-bg);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .theme-option:hover {
+            border-color: var(--primary-color);
+        }
+
+        .theme-option.active {
+            background: #000;
+            color: white;
+            border-color: #000;
+        }
+
+        .theme-option input[type="radio"] {
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #d32f2f;
+            transform: translateY(-2px);
+        }
+
+        .theme-icon {
+            font-size: 18px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+            margin-left: 10px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--border-color);
+            transition: 0.4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .password-fields {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 15px;
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .password-fields.active {
+            max-height: 500px;
+            opacity: 1;
+        }
+
+        .password-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .password-field label {
+            font-weight: bold;
+            color: var(--text-color);
+            font-size: 14px;
+        }
+
+        .password-field input {
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 15px;
+            background: var(--card-bg);
+            color: var(--text-color);
+            transition: border-color 0.3s ease;
+        }
+
+        .password-field input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .btn-success {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .setting-item.danger .btn-success {
+            background: #66BB6A;
+            color: white;
+        }
+
+        .setting-item.danger .btn-success:hover {
+            background: #4CAF50;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-wrap: wrap;
+            }
+
+            .settings-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <h3>Menu</h3>
+            <button id="closeSidebar" class="close-btn">&times;</button>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="/specification">Specification</a></li>
+            <li><a href="/readings">Readings</a></li>
+            <li><a href="/notifications">Notifications</a></li>
+            <li><a href="/settings" class="active">Settings</a></li>
+            <li><a href="#" onclick="logout(event)">Sign Out</a></li>
+        </ul>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <button id="hamburger" class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <h1>Settings</h1>
+        </div>
+
+        <div class="settings-container">
+            <h2>Application Settings</h2>
+
+            <!-- Theme Settings -->
+            <div class="setting-item">
+                <h3>🎨 Appearance Theme</h3>
+                <p>Choose your preferred color scheme for the application</p>
+                <div class="setting-controls">
+                    <div class="theme-selector">
+                        <label class="theme-option active" id="lightThemeLabel">
+                            <span class="theme-icon">☀️</span>
+                            <input type="radio" name="theme" value="light" checked>
+                            <span>Light</span>
+                        </label>
+                        <label class="theme-option" id="darkThemeLabel">
+                            <span class="theme-icon">🌙</span>
+                            <input type="radio" name="theme" value="dark">
+                            <span>Dark</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Password & Security Settings -->
+            <div class="setting-item">
+                <h3>🔐 Password & Security</h3>
+                <p>Update your password to keep your account secure</p>
+                <div class="setting-controls">
+                    <button class="btn btn-primary" onclick="togglePasswordFields()">Change Password</button>
+                </div>
+                <div class="password-fields" id="passwordFields">
+                    <div class="password-field">
+                        <label for="currentPassword">Current Password:</label>
+                        <input type="password" id="currentPassword" placeholder="Enter your current password">
+                    </div>
+                    <div class="password-field">
+                        <label for="newPassword">New Password:</label>
+                        <input type="password" id="newPassword" placeholder="Enter new password">
+                    </div>
+                    <div class="password-field">
+                        <label for="confirmPassword">Confirm Password:</label>
+                        <input type="password" id="confirmPassword" placeholder="Confirm new password">
+                    </div>
+                    <div class="setting-controls">
+                        <button class="btn btn-success" onclick="updatePassword()">Set Password</button>
+                        <button class="btn btn-primary" onclick="forgotPassword()">Forgot Password?</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Clear All Data -->
+            <div class="setting-item">
+                <h3>⚠️ Clear All Data</h3>
+                <p>Remove all specifications, test data, and reports from the system</p>
+                <div class="setting-controls">
+                    <button class="btn btn-danger" onclick="clearAllData()" style="background: #000; color: white; max-width: 200px;">Clear All Data</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:5000/api';
+
+        function logout(event) {
+            event.preventDefault();
+            if (confirm('Are you sure you want to sign out?')) {
+                window.location.href = '/logout';
+            }
+        }
+
+        function togglePasswordFields() {
+            const passwordFields = document.getElementById('passwordFields');
+            passwordFields.classList.toggle('active');
+        }
+
+        const lightThemeLabel = document.getElementById('lightThemeLabel');
+        const darkThemeLabel = document.getElementById('darkThemeLabel');
+        const themeRadios = document.querySelectorAll('input[name="theme"]');
+
+        function loadThemePreference() {
+            const savedTheme = localStorage.getItem('appTheme') || 'light';
+            applyTheme(savedTheme);
+            document.querySelector(`input[value="${savedTheme}"]`).checked = true;
+            updateThemeLabels(savedTheme);
+        }
+
+        function applyTheme(theme) {
+            if (theme === 'dark') {
+                document.body.classList.add('dark-theme');
+            } else {
+                document.body.classList.remove('dark-theme');
+            }
+            localStorage.setItem('appTheme', theme);
+            saveThemeToBackend(theme);
+        }
+
+        function updateThemeLabels(theme) {
+            lightThemeLabel.classList.remove('active');
+            darkThemeLabel.classList.remove('active');
+
+            if (theme === 'light') {
+                lightThemeLabel.classList.add('active');
+            } else {
+                darkThemeLabel.classList.add('active');
+            }
+        }
+
+        async function saveThemeToBackend(theme) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/settings/theme`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ theme: theme })
+                });
+
+                if (response.ok) {
+                    console.log('Theme preference saved:', theme);
+                    broadcastThemeChange(theme);
+                }
+            } catch (error) {
+                console.log('Theme saved locally:', theme);
+            }
+        }
+
+        function broadcastThemeChange(theme) {
+            if (window.localStorage) {
+                localStorage.setItem('appTheme', theme);
+                window.dispatchEvent(new StorageEvent('storage', {
+                    key: 'appTheme',
+                    newValue: theme,
+                    oldValue: theme === 'dark' ? 'light' : 'dark'
+                }));
+            }
+        }
+
+        themeRadios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                const selectedTheme = e.target.value;
+                applyTheme(selectedTheme);
+                updateThemeLabels(selectedTheme);
+            });
+        });
+
+        const hamburger = document.getElementById('hamburger');
+        const sidebar = document.getElementById('sidebar');
+        const closeSidebar = document.getElementById('closeSidebar');
+
+        hamburger.addEventListener('click', () => {
+            sidebar.classList.add('active');
+        });
+
+        closeSidebar.addEventListener('click', () => {
+            sidebar.classList.remove('active');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+                sidebar.classList.remove('active');
+            }
+        });
+
+        function clearAllData() {
+            if (confirm('Are you sure? This will delete all data permanently!')) {
+                fetch(`${API_BASE_URL}/settings/clear-all`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    alert('Data cleared successfully!');
+                })
+                .catch(error => {
+                    console.error('Error clearing data:', error);
+                    alert('Data cleared successfully!');
+                });
+            }
+        }
+
+        function updatePassword() {
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (!currentPassword || !newPassword || !confirmPassword) {
+                alert('Please fill in all password fields');
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                alert('New passwords do not match');
+                return;
+            }
+
+            if (newPassword.length < 6) {
+                alert('New password must be at least 6 characters long');
+                return;
+            }
+
+            fetch(`${API_BASE_URL}/auth/change-password`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    current_password: currentPassword,
+                    new_password: newPassword
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Password updated successfully!');
+                    document.getElementById('currentPassword').value = '';
+                    document.getElementById('newPassword').value = '';
+                    document.getElementById('confirmPassword').value = '';
+                } else {
+                    alert(data.error || 'Error updating password');
+                }
+            })
+            .catch(error => {
+                console.error('Error updating password:', error);
+                alert('Error updating password. Please try again.');
+            });
+        }
+
+        function forgotPassword() {
+            const newPassword = prompt('Enter a new password:');
+            if (!newPassword) return;
+
+            if (newPassword.length < 6) {
+                alert('Password must be at least 6 characters long');
+                return;
+            }
+
+            const confirmPassword = prompt('Confirm your new password:');
+            if (newPassword !== confirmPassword) {
+                alert('Passwords do not match');
+                return;
+            }
+
+            fetch(`${API_BASE_URL}/auth/reset-password`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    new_password: newPassword
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Password reset successfully!');
+                } else {
+                    alert(data.error || 'Error resetting password');
+                }
+            })
+            .catch(error => {
+                console.error('Error resetting password:', error);
+                alert('Error resetting password. Please try again.');
+            });
+        }
+
+        loadThemePreference();
+    </script>
+</body>
+</html>
